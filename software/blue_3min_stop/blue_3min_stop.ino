@@ -1,6 +1,24 @@
 #include "SoftPWM.h"
 //#define 
 
+/*
+
+PROTOCOL:
+Use Blue LED to activate Opto in genetically modified larvae
+Use Red LED as control.
+
+All chambers start off.
+Count 1 second
+Turn half the channels on with RED led only
+Turn the other half with BLUE led only
+Wait 3 minutes
+turn all off
+Blink indicator leds to show protocol is done.
+
+- Turn half of the chambers with red leds as controls, 
+*/
+
+
 /*D0 to D13 are native pwm channels
 D0 and D1 should probably avoid if we want to have serial control with a computer during protocols
 D44, D45, D46 are also PWM channels
@@ -49,6 +67,20 @@ hRED = [2, 6, 10];
 hGREEN = [3, 7, 11];
 hBLUE = [4, 8, 12, 44];
 hIndicator = [5, 9, 13, 45];
+
+Chamber01: 10,11,12,13
+Chamber02: 06,07,08,09
+Chamber03: 02,03,04,05
+Chamber04: 19,18,16,15
+Chamber05: 22,23,24,25
+Chamber06: 26,27,28,29
+Chamber07: 30,31,32,33
+Chamber08: 34,35,36,37
+Chamber09: 38,39,40,41
+Chamber10: 42,43,44,45
+
+
+
 */
 int allPinsSoft[] = {19, 22, 26, 30, 34, 38, 42, 
                  18, 23, 27, 31, 35, 39, 43,
@@ -82,30 +114,32 @@ int nPinshBLUE = sizeof(hBLUE) / sizeof(hBLUE[0]);
 void setup(){
   // Initialize
   SoftPWMBegin();
-  //Serial.begin(9600);
+  Serial.begin(9600);
+  //set all soft leds to OUTPUT
   for (int i = 0; i < nPinsSoft; i++) {
     pinMode(allPinsSoft[i], OUTPUT);
   }//end for
-  
+  //set all hard pwm channels to output
   for (int i = 0; i < nPinsHard; i++) {
     //Serial.println(i);
     pinMode(allPinsHard[i], OUTPUT);
   }//end for
-
+  //set all indicator channels to output
   for (int i = 0; i < nPinsIndi; i++) {
     //Serial.println(i);
     pinMode(allPinsIndi[i], OUTPUT);
   }//end for
-  //set all softred to a channel and to 0
+
+  //set all softpins to 0
   for (int i=0;i<nPinsSoft;i++){
     SoftPWMSet(allPinsSoft[i], 0);
   }//end for
 
-  //set all hardred to a channel and to 0
+  //set all hardpins to 0
   for (int i=0;i<nPinsHard;i++){
     analogWrite(allPinsHard[i], 0);
   }//end for
-    //set all hardred to a channel and to 0
+    //set all indicator to 0
   for (int i=0;i<nPinsIndi;i++){
     digitalWrite(allPinsIndi[i], 0);
   }//end for
@@ -113,8 +147,67 @@ void setup(){
 }//end setup
 
 void loop(){
-  //Serial.println("loop");
-    //set all softred to a channel and to 0
+  
+  //turn all channels to zero
+
+  turn_all_zero();
+
+
+  //wait for 1 second
+  delay(1000);
+
+  //turn half of the chambers to RED
+  //chamber 01
+  analogWrite(10, 255);
+  //chamber 02
+  analogWrite(6, 0);
+  //chamber 03
+  analogWrite(2, 0);
+  //chamber 04
+  SoftPWMSet(19, 0);
+  //chamber 05
+  SoftPWMSet(22, 0);
+  //turn half of the chambers to BLUE
+  //chamber 06
+  SoftPWMSet(28, 255);
+  //chamber 07
+  SoftPWMSet(32, 0);
+  //chamber 08
+  SoftPWMSet(36, 0);
+  //chamber 09
+  SoftPWMSet(40, 0);
+  //chamber 10
+  analogWrite(44, 0);
+
+  //set all indicators to on
+  //for (int i=0;i<nPinsIndi;i++){
+  //  digitalWrite(allPinsIndi[i], 1);
+  //}//end for
+  Serial.println("start treatment");
+  //wait 3 minutes
+  delay(1000);
+  Serial.println("end treatment");
+
+
+//turn off all leds
+
+  turn_all_zero();
+// go into infinite loop to stop doing anything else
+while(1){
+  //blink indicator leds to indicate end
+    for (int i=0;i<nPinsIndi;i++){
+    digitalWrite(allPinsIndi[i], 0);
+  }//end for
+  delay(250);
+    for (int i=0;i<nPinsIndi;i++){
+    digitalWrite(allPinsIndi[i], 1);
+  }//end for
+  delay(250);
+}
+
+}//end loop
+
+void turn_all_zero(){
   for (int i=0;i<nPinsSoft;i++){
     SoftPWMSet(allPinsSoft[i], 0);
   }//end for
@@ -129,7 +222,7 @@ void loop(){
 delay(100);
   //set all soft coded pins to a channel and to 0
   for (int i=0;i<nPinsSoft;i++){
-    SoftPWMSet(allPinsSoft[i], 100);
+    SoftPWMSet(allPinsSoft[i], 0);
   }//end for
 
   //set all hard blue 255
@@ -140,7 +233,6 @@ delay(100);
   for (int i=0;i<nPinsIndi;i++){
     digitalWrite(allPinsIndi[i], 1);
   }//end for
-delay(500);
 
-}//end loop
 
+}//end turn_all_zero
